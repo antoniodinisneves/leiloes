@@ -1,35 +1,89 @@
 from bs4 import BeautifulSoup
 from selenium import webdriver
+import time
 import requests
 import csv
+import re
+
+n_line = 0
+driver = webdriver.Chrome()
 
 with open('url_teste.txt','r') as file:
     lines=file.readlines()
 
 
-for line in lines:
-    
-    # Create a new instance of the Chrome driver
+def  div_find_add_csv(n_line):
     driver = webdriver.Chrome()
-
+    url = driver.get(lines[n_line])
+    time.sleep(2)
     html_content = driver.page_source
+    
+    soup = BeautifulSoup(html_content, 'html.parser')    
+    time.sleep(1)
+
+    div_valores = soup.find_all("div" , style="float:left;width:155px;height:25px;line-height:25px;text-align:right;")
+    n=0
+    for div in div_valores:
+        b_element = div.find("b")
+        if n==0:
+            valor_base=b_element
+            print(valor_base)
+        elif n==1:
+            valor_abertura=b_element
+            print(valor_abertura)
+        elif n==2:
+            lance_atual=b_element
+            print(lance_atual)
+        elif n==3:
+            inicio_leilao = b_element
+            print(inicio_leilao)
+        elif n == 4:
+            fim_leilao = b_element
+            print(inicio_leilao)        
+        n+=1
+ 
+    tipo_div = soup.find("div" , style  ="float:left;width:305px;height:20px;line-height:20px;padding:10px;background-color:#444444;font-size:16px;color:#FFFFFF;")
+    tipo= tipo_div.find("b") 
+    print(tipo)
+
+    subtipo_div = soup.find("div" , style="float:left;width:310px;height:20px;line-height:20px;padding:10px;background-color:#444444;font-size:16px;color:#FFFFFF;")
+    subtipo = subtipo_div.find("b")
+    print(subtipo)
+
+    tipologia_div = soup.find_all("div",style="float:left;width:120px;height:20px;line-height:20px;font-size:14px;")
+    tipologia = tipologia_div[1].get_text(strip=True)
+    print(tipologia)
 
 
+    area_priv_div = soup.find_all("div",style="float:left;width:160px;height:20px;line-height:20px;font-size:14px;")
+    area_priv = area_priv_div[1].get_text(strip=True)
+    print(area_priv)
 
-    # Parse the HTML content with Beautiful Soup
-    soup = BeautifulSoup(html_content, 'html.parser')
-    divs = soup.find_all('div', class_='PaginacaoBemArea')
+    area_dep_div = soup.find_all("div", style="float:left;width:165px;height:20px;line-height:20px;font-size:14px;")
+    area_dep = area_dep_div[1].get_text(strip=True)
+    print(area_dep)
 
-    for div in divs:
-            # Find the <a> tag within the div
-            a_tag = divs.find('a')
+    area_total_div = soup.find_all("div",style="float:left;width:120px;height:20px;line-height:20px;font-size:14px;")
+    area_total = area_total_div[1].get_text(strip=True)
+    print(area_total)
 
-            # Check if the <a> tag is found
-            if a_tag is not None:
-                # Get the value of the href attribute
-                href = a_tag['href']
+    localizacao_div = soup.find_all("div",style="float:left;width:640px;min-height:20px;line-height:20px;")
+    localizacao = localizacao_div[11].get_text(strip=True)
+    print(localizacao)
 
-                # Print the href value
-                file.write(href+'\n')
-            else:
-                print("<a> tag not found within the div.")
+    matches = re.findall(r'Distrito:\d+ - (\w+).*Concelho:\d+ - (\w+.*\w).*Freguesia:\d+ - (\w+)', localizacao)
+
+
+    if matches:
+        result = list(matches[0])
+        print(result)
+
+    distrito = result[0]
+    concelho = result[1]
+    freguesia = result[2]
+
+    link = url
+
+    n_line +=1
+
+div_find_add_csv(n_line)
