@@ -73,24 +73,41 @@ def  div_find_add_csv(n_line):
     print(area_total)
 
     codigo_postal_div = soup.find_all("div",style="float:left;width:640px;min-height:20px;line-height:20px;")
-    codigo_postal = codigo_postal_div[16].get_text(strip=True)
-    print(codigo_postal)
+   # codigo_postal = codigo_postal_div[16].get_text(strip=True)
+    codigo_postal = []
+
+        
+    for div in codigo_postal_div:
+        string = div.get_text()
+        
+        pattern = r"\d{4}-\d{3}"  # Matches the pattern ####-###
+        match = re.search(pattern, string)
+        if match:
+            number = match.group()
+            codigo_postal.append(number)
+            print(codigo_postal[0])
+        
 
     localizacao_div = soup.find_all("div",style="float:left;width:640px;min-height:20px;line-height:20px;")
-    localizacao = localizacao_div[17].get_text(strip=True)
+ #   localizacao = localizacao_div[17].get_text(strip=True)
     
 
-    matches = re.findall(r'Distrito:\s*(.*?)\s*Concelho:\s*(.*?)\s*Freguesia:\s*(.*)', localizacao)
+    for div in localizacao_div:
+        string = div.get_text()
+        if string.startswith("Distrito:") or string.startswith("Distrito:"):
+            distrito = re.search(r"Distrito:\s*(.*?)\s+Concelho:", string).group(1).strip()
+            concelho = re.search(r"Concelho:\s*(.*?)\s+Freguesia:", string).group(1).strip()
+            freguesia = re.search(r"Freguesia:\s*(.*?)$", string).group(1).strip()
 
-    if matches:
-        result = [match.strip() for match in matches[0]]
-        print(result)
+    print(distrito)
+    print(concelho)
+    print(freguesia)
 
-        distrito = result[0]
-        concelho = result[1]
-        freguesia = result[2]
+    
 
-    link = url
+    link = lines[n_line]
+
+    print(link)
 
     n_line +=1
     div_find_add_csv(n_line)

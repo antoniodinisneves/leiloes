@@ -92,3 +92,10 @@ def  div_find_add_csv(n_line):
     div_find_add_csv(n_line)
 
 div_find_add_csv(n_line)
+
+
+
+
+
+last_div_element = div_elements[-1]  # Get the last div element
+        string = last_div_element.get_text(strip=True)
