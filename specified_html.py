@@ -11,10 +11,15 @@ driver = webdriver.Chrome()
 with open('url_teste.txt','r') as file:
     lines=file.readlines()
 
+len_file = len(lines)
+
 
 def  div_find_add_csv(n_line):
     driver = webdriver.Chrome()
-    url = driver.get(lines[n_line])
+    if n_line>=len_file:
+        return
+    else:
+        url = driver.get(lines[n_line])
     time.sleep(2)
     html_content = driver.page_source
     
@@ -64,26 +69,33 @@ def  div_find_add_csv(n_line):
     print(area_dep)
 
     area_total_div = soup.find_all("div",style="float:left;width:120px;height:20px;line-height:20px;font-size:14px;")
-    area_total = area_total_div[1].get_text(strip=True)
+    area_total = area_total_div[3].get_text(strip=True)
     print(area_total)
 
+    codigo_postal_div = soup.find_all("div",style="float:left;width:640px;min-height:20px;line-height:20px;")
+    codigo_postal = codigo_postal_div[16].get_text(strip=True)
+    print(codigo_postal)
+
     localizacao_div = soup.find_all("div",style="float:left;width:640px;min-height:20px;line-height:20px;")
-    localizacao = localizacao_div[11].get_text(strip=True)
-    print(localizacao)
+    localizacao = localizacao_div[17].get_text(strip=True)
+    
 
-    matches = re.findall(r'Distrito:\d+ - (\w+).*Concelho:\d+ - (\w+.*\w).*Freguesia:\d+ - (\w+)', localizacao)
-
+    matches = re.findall(r'Distrito:\s*(.*?)\s*Concelho:\s*(.*?)\s*Freguesia:\s*(.*)', localizacao)
 
     if matches:
-        result = list(matches[0])
+        result = [match.strip() for match in matches[0]]
         print(result)
 
-    distrito = result[0]
-    concelho = result[1]
-    freguesia = result[2]
+        distrito = result[0]
+        concelho = result[1]
+        freguesia = result[2]
 
     link = url
 
     n_line +=1
+    div_find_add_csv(n_line)
 
 div_find_add_csv(n_line)
+
+
+#codigo_postal nao funcionapara todo o tipo de html
