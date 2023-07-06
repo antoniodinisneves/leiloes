@@ -44,7 +44,7 @@ def  div_find_add_csv(n_line):
             print(inicio_leilao)
         elif n == 4:
             fim_leilao = b_element
-            print(inicio_leilao)        
+            print(fim_leilao)        
         n+=1
  
     tipo_div = soup.find("div" , style  ="float:left;width:305px;height:20px;line-height:20px;padding:10px;background-color:#444444;font-size:16px;color:#FFFFFF;")
