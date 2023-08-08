@@ -58,3 +58,5 @@ with open ('url.txt','w') as file:
             file.write(href+'\n')
         else:
             print("<a> tag not found within the div.")
+    
+

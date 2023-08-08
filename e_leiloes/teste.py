@@ -18,7 +18,7 @@ while True:
     driver.execute_script("window.scrollTo(0, document.documentElement.scrollHeight);")
 
     # Wait for the page to load
-    time.sleep(1.5)
+    time.sleep(1.r5)
 
     # Calculate the new height of the page
     new_height = driver.execute_script("return document.documentElement.scrollHeight")
