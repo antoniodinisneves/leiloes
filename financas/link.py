@@ -1,5 +1,8 @@
 from selenium import webdriver
 from bs4 import BeautifulSoup
+import time
+import csv
+import re
 
 
 
@@ -8,10 +11,13 @@ href_list = []
 link = []
 new_list = []
 num_page = 1
+n_line = 0
+
+driver = webdriver.Chrome()
 
 def get_links (num_page,href_list,link):
 
-    driver = webdriver.Chrome()
+
 
     # Navigate to the webpage
     driver.get('https://vendas.portaldasfinancas.gov.pt/bens/consultaVendasCurso.action?freguesia=&concelho=&distrito=&dataMin=&maximo=&tipoConsulta=02&dataMax=&minimo=&modalidade=&tipoBem=&page='+str(num_page))
@@ -71,3 +77,35 @@ with open ('url_finan.txt','w') as file:
     for item in link :
         file.write(item+'\n')
 
+
+
+
+
+def html_to_csv (n_line):
+    data = []
+
+    driver.get(link[n_line])
+    html_content = driver.page_source
+    
+    soup = BeautifulSoup(html_content, 'html.parser')    
+    time.sleep(1)
+    
+
+    if n_line == 0:
+        with open('scrapped.csv', "a", newline="") as f:
+            f.truncate(0)
+            writer = csv.writer(f)
+            writer.writerow(["valor base", "valor abertura","lance atual","inicio do leilão","fim do leilão","tipo","subtipo","tipologia","área privativa","área dependente","área total","distrito","conselho","freguesia","link"])
+    
+    ano_civil = soup.find('th', class_ = 'top left')
+    print(ano_civil)
+
+    
+
+
+
+    if n_line >= (len(link)-1):
+        return
+    n_line += 1
+    html_to_csv(n_line)
+html_to_csv(n_line)
